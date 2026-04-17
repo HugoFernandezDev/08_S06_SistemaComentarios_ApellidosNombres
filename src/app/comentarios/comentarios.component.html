@@ -1,0 +1,154 @@
+<main class="comments-page">
+  <header class="header">
+    <div class="header-content">
+      <h1>Centro de comentarios</h1>
+      <p class="subtitle">Opiniones organizadas en bloques para una lectura clara</p>
+    </div>
+    <div class="stats-badge">
+      <div class="stat-item">
+        <span class="stat-label">Total</span>
+        <span class="stat-value">{{ totalComments }}</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="form-card">
+    <div class="form-header">
+      <h2>Nuevo comentario</h2>
+      <p class="form-subtitle">Publica un comentario para el equipo</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submitComment()">
+      <div class="form-group">
+        <label for="name">Nombre</label>
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          placeholder="¿Cómo te llamas?"
+        />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <small class="field-error">
+            El nombre es obligatorio.
+          </small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="comment">Comentario</label>
+        <textarea
+          id="comment"
+          rows="4"
+          formControlName="comment"
+          placeholder="Escribe tu comentario aquí..."
+        ></textarea>
+        @if (form.controls.comment.touched && form.controls.comment.invalid) {
+          <small class="field-error">
+            El comentario es obligatorio.
+          </small>
+        }
+      </div>
+
+      <button type="submit" [disabled]="!canSubmit" class="submit-btn">
+        {{ isSaving ? 'Enviando...' : 'Enviar comentario' }}
+      </button>
+    </form>
+
+    @if (successMessage) {
+      <div class="message success">
+        <span>{{ successMessage }}</span>
+      </div>
+    }
+
+    @if (errorMessage) {
+      <div class="message error">
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+  </section>
+
+  <section class="comments-section">
+    <div class="section-header">
+      <h2>Comentarios</h2>
+      <span class="comments-count">{{ commentsCount }} comentarios</span>
+    </div>
+
+    <div class="filters-section">
+      <div class="search-box">
+        <input
+          type="text"
+          placeholder="Busca por nombre o contenido..."
+          [value]="searchTerm"
+          (input)="onSearchChange($event.target.value)"
+          class="search-input"
+        />
+      </div>
+
+      <div class="sort-controls">
+        <label for="sort">Ordenar:</label>
+        <select
+          id="sort"
+          [value]="sortOrder"
+          (change)="onSortChange($any($event.target).value)"
+          class="sort-select"
+        >
+          <option value="desc">Más recientes</option>
+          <option value="asc">Más antiguos</option>
+        </select>
+      </div>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading-state">
+        <p>Cargando comentarios...</p>
+      </div>
+    } @else {
+      @if (filteredComments.length > 0) {
+        <div class="pagination-bar">
+          <p class="page-meta">
+            Mostrando {{ pageStart }}-{{ pageEnd }} de {{ filteredComments.length }}
+          </p>
+          <div class="page-controls">
+            <button type="button" class="page-btn" [disabled]="!canGoPrev" (click)="goToPrevPage()">
+              Anterior
+            </button>
+            <span class="page-indicator">Página {{ currentPage }} / {{ totalPages }}</span>
+            <button type="button" class="page-btn" [disabled]="!canGoNext" (click)="goToNextPage()">
+              Siguiente
+            </button>
+          </div>
+        </div>
+
+        <div class="comments-list">
+          @for (comment of paginatedComments; track comment.id) {
+            <article class="comment-item">
+              <div class="comment-avatar">
+                {{ comment.name.charAt(0).toUpperCase() }}
+              </div>
+
+              <div class="comment-content">
+                <div class="comment-header">
+                  <h4 class="comment-author">{{ comment.name }}</h4>
+                  @if (comment.createdAt) {
+                    <small class="comment-time">{{ comment.createdAt }}</small>
+                  }
+                </div>
+                <p class="comment-text">{{ comment.body }}</p>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="no-results">
+          <p>
+            @if (searchTerm) {
+              No encontramos comentarios con "<strong>{{ searchTerm }}</strong>"
+            } @else {
+              Aún no hay comentarios. ¡Sé el primero en compartir tu opinión!
+            }
+          </p>
+        </div>
+      }
+    }
+  </section>
+</main>
